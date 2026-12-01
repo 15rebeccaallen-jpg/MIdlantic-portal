@@ -8,23 +8,14 @@ from flask import Flask, request, jsonify
 logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
 
-# Try to install steghide if not found (Railway fallback)
-def _ensure_steghide():
+def _check_steghide():
     try:
         subprocess.run(["steghide", "--version"], capture_output=True, timeout=5)
-        logger.info("steghide already available")
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        logger.warning("steghide not found, attempting apt install...")
-        try:
-            subprocess.run(
-                ["apt-get", "install", "-y", "--no-install-recommends", "steghide"],
-                capture_output=True, timeout=60, check=True
-            )
-            logger.info("steghide installed via apt")
-        except Exception as e:
-            logger.error("apt install failed: %s", e)
+        logger.info("steghide OK")
+    except FileNotFoundError:
+        logger.error("steghide binary not found — build may have failed")
 
-_ensure_steghide()
+_check_steghide()
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
