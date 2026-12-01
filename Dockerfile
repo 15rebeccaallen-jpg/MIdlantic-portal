@@ -16,5 +16,4 @@ COPY app.py .
 
 EXPOSE 8080
 
-ENTRYPOINT ["/bin/sh", "-c"]
-CMD ["gunicorn app:app --bind 0.0.0.0:$PORT --workers 2"]
+CMD gunicorn app:app --bind 0.0.0.0:$PORT --workers 2
