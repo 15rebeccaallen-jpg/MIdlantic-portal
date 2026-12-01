@@ -3,275 +3,784 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>File Portal</title>
+<title>FilePortal — Secure File Access</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { min-height: 100vh; font-family: 'Inter', system-ui, sans-serif; background: #f5f6fa; color: #1a1a2e; }
-.nav { background: #fff; border-bottom: 1px solid #e8eaf0; padding: 0 40px; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
-.nav-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: #1a1a2e; text-decoration: none; }
-.nav-logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, #2563eb, #7c3aed); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
-.nav-links { display: flex; align-items: center; gap: 32px; font-size: 14px; color: #6b7280; }
-.nav-links a { text-decoration: none; color: #6b7280; transition: color 0.15s; }
-.nav-links a:hover { color: #2563eb; }
-.nav-btn { padding: 8px 20px; background: #2563eb; color: #fff; border-radius: 8px; font-size: 14px; font-weight: 500; text-decoration: none; transition: background 0.15s; }
-.nav-btn:hover { background: #1d4ed8; }
-.hero { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #7c3aed 100%); padding: 72px 40px 80px; text-align: center; position: relative; overflow: hidden; }
-.hero::before { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
-.hero-tag { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; padding: 5px 14px; font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.9); margin-bottom: 20px; backdrop-filter: blur(10px); }
-.hero h1 { font-size: 42px; font-weight: 700; color: #fff; margin-bottom: 14px; letter-spacing: -0.03em; line-height: 1.15; }
-.hero p { font-size: 17px; color: rgba(255,255,255,0.7); max-width: 480px; margin: 0 auto; line-height: 1.6; }
-.main { max-width: 680px; margin: -40px auto 60px; padding: 0 24px; position: relative; z-index: 2; }
-.card { background: #fff; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04); overflow: hidden; }
-.card-header { padding: 28px 32px 20px; border-bottom: 1px solid #f0f2f5; display: flex; align-items: center; justify-content: space-between; }
-.card-title { font-size: 16px; font-weight: 600; color: #111827; }
-.card-step { font-size: 12px; color: #9ca3af; font-weight: 500; }
-.card-body { padding: 28px 32px 32px; }
-.dropzone { border: 2px dashed #d1d5db; border-radius: 12px; padding: 48px 24px; text-align: center; cursor: pointer; transition: all 0.2s; background: #fafafa; }
-.dropzone:hover { border-color: #2563eb; background: #eff6ff; }
-.dropzone.drag-over { border-color: #2563eb; background: #dbeafe; transform: scale(1.005); }
-.dz-icon-wrap { width: 60px; height: 60px; background: linear-gradient(135deg, #eff6ff, #e0e7ff); border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 16px; }
-.dz-title { font-size: 15px; font-weight: 600; color: #374151; margin-bottom: 4px; }
-.dz-title span { color: #2563eb; }
-.dz-hint { font-size: 13px; color: #9ca3af; }
-.or-row { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: #d1d5db; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
-.or-row::before, .or-row::after { content: ''; flex: 1; height: 1px; background: #e5e7eb; }
-.paste-btn { width: 100%; padding: 12px; background: #f9fafb; border: 1.5px solid #e5e7eb; border-radius: 10px; color: #6b7280; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 8px; }
-.paste-btn:hover { border-color: #2563eb; color: #2563eb; background: #eff6ff; }
-.preview-wrap { display: none; border-radius: 12px; overflow: hidden; border: 1.5px solid #e5e7eb; position: relative; background: #000; }
-.preview-wrap img { width: 100%; max-height: 220px; object-fit: cover; display: block; opacity: 0.95; }
-.preview-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #f9fafb; border-top: 1px solid #e5e7eb; }
-.preview-name { font-size: 13px; color: #374151; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 300px; }
-.preview-size { font-size: 12px; color: #9ca3af; }
-.clear-btn { background: none; border: 1.5px solid #e5e7eb; color: #6b7280; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 12px; font-weight: 500; transition: all 0.15s; flex-shrink: 0; }
-.clear-btn:hover { border-color: #ef4444; color: #ef4444; }
-.pass-section { display: none; margin-top: 20px; padding: 20px; background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 12px; }
-.pass-top { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-.pass-top-icon { width: 32px; height: 32px; background: #fef3c7; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
-.pass-top-text { font-size: 14px; font-weight: 600; color: #92400e; }
-.pass-top-sub { font-size: 12px; color: #b45309; }
-.pass-section input { width: 100%; padding: 11px 14px; background: #fff; border: 1.5px solid #fcd34d; border-radius: 8px; color: #1a1a2e; font-size: 14px; outline: none; transition: border 0.2s; font-family: inherit; }
-.pass-section input:focus { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,0.1); }
-.submit-btn { margin-top: 24px; width: 100%; padding: 15px; background: linear-gradient(135deg, #2563eb, #7c3aed); border: none; border-radius: 12px; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: inherit; letter-spacing: -0.01em; box-shadow: 0 4px 16px rgba(37,99,235,0.3); display: flex; align-items: center; justify-content: center; gap: 8px; }
-.submit-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(37,99,235,0.4); }
-.submit-btn:active { transform: translateY(0); }
-.submit-btn:disabled { background: #e5e7eb; color: #9ca3af; cursor: not-allowed; box-shadow: none; transform: none; }
-.result-section { display: none; margin-top: 20px; border-radius: 12px; overflow: hidden; border: 1.5px solid #d1fae5; }
-.result-top { background: #f0fdf4; padding: 16px 20px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #d1fae5; }
-.result-icon { width: 36px; height: 36px; background: #dcfce7; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
-.result-label { font-size: 14px; font-weight: 600; color: #166534; }
-.result-sub { font-size: 12px; color: #4ade80; margin-top: 1px; }
-.result-body { background: #fff; padding: 16px 20px; }
-.result-url { font-size: 13px; color: #2563eb; word-break: break-all; line-height: 1.6; margin-bottom: 14px; padding: 10px 12px; background: #f8faff; border-radius: 8px; border: 1px solid #dbeafe; font-family: monospace; }
-.open-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; transition: background 0.15s; font-family: inherit; }
-.open-btn:hover { background: #1d4ed8; }
-.error-section { display: none; margin-top: 20px; padding: 16px 18px; background: #fef2f2; border: 1.5px solid #fecaca; border-radius: 12px; font-size: 14px; color: #991b1b; align-items: flex-start; gap: 10px; }
-.error-section.shown { display: flex; }
-.loading-overlay { display: none; position: fixed; inset: 0; background: rgba(255,255,255,0.85); backdrop-filter: blur(4px); z-index: 200; align-items: center; justify-content: center; flex-direction: column; gap: 16px; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy:   #0A1628;
+  --blue:   #1E6FFF;
+  --blue-d: #1458D4;
+  --white:  #FFFFFF;
+  --silver: #F2F4F8;
+  --border: #D8DCE4;
+  --slate:  #8A95A3;
+  --text:   #1C2535;
+  --amber:  #B45309;
+  --amber-bg: #FFFBEB;
+  --amber-border: #FCD34D;
+  --green:  #166534;
+  --green-bg: #F0FDF4;
+  --green-border: #BBF7D0;
+  --red:    #991B1B;
+  --red-bg: #FEF2F2;
+  --red-border: #FECACA;
+}
+
+html { font-size: 16px; }
+body {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  background: var(--silver);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── NAV ── */
+.nav {
+  background: var(--navy);
+  padding: 0 48px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.nav-logo-mark {
+  width: 28px;
+  height: 28px;
+  border: 2px solid rgba(255,255,255,0.4);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nav-logo-mark svg { display: block; }
+.nav-logo-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--white);
+  letter-spacing: -0.01em;
+}
+.nav-logo-name span {
+  color: var(--blue);
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.nav-links a {
+  font-size: 13px;
+  color: rgba(255,255,255,0.5);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.nav-links a:hover { color: rgba(255,255,255,0.85); }
+.nav-contact {
+  font-size: 13px;
+  color: rgba(255,255,255,0.5);
+  padding: 6px 14px;
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 4px;
+  text-decoration: none;
+  transition: all 0.15s;
+}
+.nav-contact:hover {
+  color: var(--white) !important;
+  border-color: rgba(255,255,255,0.35);
+}
+
+/* ── HERO ── */
+.hero {
+  background: var(--navy);
+  padding: 64px 48px 80px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.hero-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+.hero-eyebrow-text {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--blue);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hero h1 {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 400;
+  color: var(--white);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+  max-width: 580px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.hero p {
+  font-size: 16px;
+  font-weight: 300;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.65;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+/* ── MAIN ── */
+.main {
+  flex: 1;
+  max-width: 600px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 24px 64px;
+  position: relative;
+  top: -32px;
+}
+
+/* ── PORTAL CARD ── */
+.portal {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  box-shadow: 0 2px 12px rgba(10,22,40,0.08), 0 1px 3px rgba(10,22,40,0.05);
+}
+.portal-header {
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.portal-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.01em;
+}
+.portal-ref {
+  font-size: 11px;
+  color: var(--slate);
+  font-family: 'Courier New', monospace;
+}
+.portal-body { padding: 28px; }
+
+/* ── DROP ZONE ── */
+.dropzone {
+  border: 1.5px dashed var(--border);
+  border-radius: 2px;
+  padding: 40px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  background: var(--silver);
+  position: relative;
+}
+.dropzone:hover,
+.dropzone.drag-over {
+  border-color: var(--blue);
+  background: #EEF4FF;
+}
+.dz-icon {
+  margin-bottom: 12px;
+  color: var(--slate);
+}
+.dz-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.dz-title .link { color: var(--blue); }
+.dz-hint {
+  font-size: 12px;
+  color: var(--slate);
+}
+
+/* ── OR DIVIDER ── */
+.or-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+.or-row::before, .or-row::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.or-label {
+  font-size: 11px;
+  color: var(--slate);
+  font-weight: 500;
+}
+
+/* ── PASTE BTN ── */
+.paste-btn {
+  width: 100%;
+  padding: 11px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.paste-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+/* ── PREVIEW ── */
+.preview-wrap {
+  display: none;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.preview-img-wrap {
+  background: #0A1628;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-height: 200px;
+  overflow: hidden;
+}
+.preview-img-wrap img {
+  width: 100%;
+  max-height: 200px;
+  object-fit: cover;
+  display: block;
+  opacity: 0.9;
+}
+.preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--silver);
+  border-top: 1px solid var(--border);
+  gap: 12px;
+}
+.preview-info { min-width: 0; }
+.preview-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.preview-size { font-size: 11px; color: var(--slate); margin-top: 1px; }
+.change-btn {
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--slate);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 4px 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.15s, border-color 0.15s;
+}
+.change-btn:hover { color: var(--red); border-color: var(--red-border); }
+
+/* ── PASSPHRASE ── */
+.pass-section {
+  display: none;
+  margin-top: 20px;
+  padding: 18px 20px;
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  border-radius: 2px;
+}
+.pass-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--amber);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pass-section input {
+  width: 100%;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--white);
+  border: 1px solid var(--amber-border);
+  border-radius: 2px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.pass-section input:focus {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgba(180,83,9,0.08);
+}
+
+/* ── SUBMIT ── */
+.submit-btn {
+  margin-top: 20px;
+  width: 100%;
+  padding: 13px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--white);
+  background: var(--blue);
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  letter-spacing: -0.01em;
+}
+.submit-btn:hover:not(:disabled) { background: var(--blue-d); }
+.submit-btn:disabled {
+  background: var(--border);
+  color: var(--slate);
+  cursor: not-allowed;
+}
+
+/* ── RESULT ── */
+.result-section {
+  display: none;
+  margin-top: 20px;
+  border: 1px solid var(--green-border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.result-header {
+  padding: 14px 18px;
+  background: var(--green-bg);
+  border-bottom: 1px solid var(--green-border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.result-header-text { font-size: 13px; font-weight: 600; color: var(--green); }
+.result-body { padding: 14px 18px; }
+.result-url {
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  color: var(--blue);
+  word-break: break-all;
+  line-height: 1.6;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  background: var(--silver);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+.open-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--white);
+  background: var(--green);
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 0.15s;
+}
+.open-btn:hover { opacity: 0.88; }
+
+/* ── ERROR ── */
+.error-section {
+  display: none;
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: var(--red-bg);
+  border: 1px solid var(--red-border);
+  border-radius: 2px;
+  font-size: 13px;
+  color: var(--red);
+  line-height: 1.5;
+}
+
+/* ── PORTAL FOOTER ── */
+.portal-footer {
+  padding: 14px 28px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.portal-footer svg { flex-shrink: 0; color: var(--slate); }
+.portal-footer-text { font-size: 11px; color: var(--slate); line-height: 1.4; }
+
+/* ── LOADING OVERLAY ── */
+.loading-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(10,22,40,0.6);
+  backdrop-filter: blur(3px);
+  z-index: 999;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+}
 .loading-overlay.shown { display: flex; }
-.loader-ring { width: 56px; height: 56px; border: 4px solid #e5e7eb; border-top-color: #2563eb; border-radius: 50%; animation: spin 0.8s linear infinite; }
-.loader-text { font-size: 15px; font-weight: 600; color: #374151; }
-.loader-sub { font-size: 13px; color: #9ca3af; margin-top: -8px; }
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(255,255,255,0.15);
+  border-top-color: var(--white);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+.loading-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.85);
+  letter-spacing: 0.01em;
+}
 @keyframes spin { to { transform: rotate(360deg); } }
-.footer { text-align: center; padding: 32px 24px 48px; font-size: 13px; color: #9ca3af; }
+
+/* ── PAGE FOOTER ── */
+.page-footer {
+  text-align: center;
+  padding: 0 24px 32px;
+  font-size: 11px;
+  color: var(--slate);
+  line-height: 1.6;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  .nav { padding: 0 20px; }
+  .hero { padding: 48px 24px 72px; }
+  .portal-body { padding: 20px; }
+  .portal-header { padding: 16px 20px; }
+  .portal-footer { padding: 12px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; border-color: var(--white); }
+}
 </style>
 </head>
 <body>
 
+<!-- NAV -->
 <nav class="nav">
   <a class="nav-logo" href="#">
-    <div class="nav-logo-icon">&#128194;</div>
-    FilePortal
+    <div class="nav-logo-mark">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <rect x="1" y="1" width="5" height="6" rx="0.5" fill="white" opacity="0.9"/>
+        <rect x="8" y="1" width="5" height="3" rx="0.5" fill="white" opacity="0.5"/>
+        <rect x="1" y="9" width="12" height="1.5" rx="0.5" fill="white" opacity="0.4"/>
+        <rect x="1" y="11.5" width="8" height="1.5" rx="0.5" fill="white" opacity="0.4"/>
+      </svg>
+    </div>
+    <span class="nav-logo-name">File<span>Portal</span></span>
   </a>
   <div class="nav-links">
     <a href="#">Support</a>
-    <a class="nav-btn" href="#">Get Access</a>
+    <a class="nav-contact" href="#">Contact</a>
   </div>
 </nav>
 
+<!-- HERO -->
 <div class="hero">
-  <div class="hero-tag">&#128274; Secure &middot; Private &middot; Instant</div>
-  <h1>One File. One Click.</h1>
-  <p>Drop the file you received &mdash; we'll handle the rest.</p>
+  <div class="hero-eyebrow">
+    <div class="hero-eyebrow-dot"></div>
+    <span class="hero-eyebrow-text">Secure Delivery</span>
+  </div>
+  <h1>Your file is waiting.</h1>
+  <p>Upload the file you received and we will take you where it was meant to go.</p>
 </div>
 
-<div class="main">
-  <div class="card">
-    <div class="card-header">
-      <span class="card-title">Upload File</span>
-      <span class="card-step">Step 1 of 1</span>
-    </div>
-    <div class="card-body">
+<!-- MAIN -->
+<main class="main">
+  <div class="portal">
 
+    <div class="portal-header">
+      <span class="portal-title">File Access Portal</span>
+      <span class="portal-ref">REF-FP-2026</span>
+    </div>
+
+    <div class="portal-body">
+
+      <!-- Drop zone -->
       <div class="dropzone" id="dropzone">
-        <div class="dz-icon-wrap">&#128193;</div>
-        <div class="dz-title">Drop your file here or <span>browse</span></div>
-        <div class="dz-hint">JPG, PNG, BMP &nbsp;&middot;&nbsp; Up to 20 MB</div>
+        <div class="dz-icon">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <rect x="6" y="4" width="14" height="18" rx="1.5" stroke="currentColor" stroke-width="1.5" fill="none"/>
+            <path d="M20 4l6 6v14a1.5 1.5 0 01-1.5 1.5H8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M20 4v6h6" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none"/>
+            <path d="M11 20l3 3 3-3M14 23v-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="dz-title">Drop file here or <span class="link">browse to upload</span></div>
+        <div class="dz-hint">Accepts JPG, PNG, BMP &nbsp;·&nbsp; Maximum 20 MB</div>
       </div>
 
-      <div class="or-row">or</div>
+      <div class="or-row"><span class="or-label">or</span></div>
+
       <button class="paste-btn" id="pasteBtn">
-        &#128203; Paste image from clipboard
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="4" y="1" width="9" height="11" rx="1" stroke="currentColor" stroke-width="1.2" fill="none"/><rect x="2" y="3" width="9" height="11" rx="1" stroke="currentColor" stroke-width="1.2" fill="white"/><rect x="2" y="3" width="9" height="11" rx="1" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+        Paste from clipboard
       </button>
 
+      <!-- Preview -->
       <div class="preview-wrap" id="previewWrap" style="margin-top:16px">
-        <img id="previewImg" src="" alt="preview">
+        <div class="preview-img-wrap">
+          <img id="previewImg" src="" alt="preview">
+        </div>
         <div class="preview-bar">
-          <span class="preview-name" id="previewName"></span>
-          <span class="preview-size" id="previewSize"></span>
-          <button class="clear-btn" id="clearBtn">Change</button>
+          <div class="preview-info">
+            <div class="preview-name" id="previewName"></div>
+            <div class="preview-size" id="previewSize"></div>
+          </div>
+          <button class="change-btn" id="clearBtn">Remove</button>
         </div>
       </div>
 
+      <!-- Passphrase -->
       <div class="pass-section" id="passSection">
-        <div class="pass-top">
-          <div class="pass-top-icon">&#128273;</div>
-          <div>
-            <div class="pass-top-text">Passphrase required</div>
-            <div class="pass-top-sub">This file is protected. Enter the passphrase to continue.</div>
-          </div>
+        <div class="pass-label">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="5" r="3" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M3 9c0-1.1 1.567-2 3.5-2S10 7.9 10 9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg>
+          Passphrase required
         </div>
-        <input type="password" id="passInput" placeholder="Enter passphrase...">
+        <input type="password" id="passInput" placeholder="Enter your passphrase to continue" autocomplete="off">
       </div>
 
-      <div class="error-section" id="errorSection">
-        <span>&#9888;&#65039;</span>
-        <span id="errorText"></span>
-      </div>
+      <!-- Error -->
+      <div class="error-section" id="errorSection" id="errorText"></div>
 
+      <!-- Result -->
       <div class="result-section" id="resultSection">
-        <div class="result-top">
-          <div class="result-icon">&#9989;</div>
-          <div>
-            <div class="result-label">Destination found</div>
-            <div class="result-sub">Opening now...</div>
-          </div>
+        <div class="result-header">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8l3.5 3.5 6.5-7" stroke="#166534" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="result-header-text">Destination found</span>
         </div>
         <div class="result-body">
           <div class="result-url" id="resultUrl"></div>
-          <a class="open-btn" id="openBtn" href="#" target="_blank">Open &rarr;</a>
+          <a class="open-btn" id="openBtn" href="#" target="_blank">
+            Open destination
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M7 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
         </div>
       </div>
 
+      <!-- Submit -->
       <button class="submit-btn" id="submitBtn" disabled>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M10.5 10.5l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
         Open File
       </button>
 
     </div>
-  </div>
-  <div class="footer">Your file is processed securely and never stored.</div>
-</div>
 
+    <div class="portal-footer">
+      <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1.5" y="5" width="10" height="7" rx="1" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M4 5V3.5a2.5 2.5 0 015 0V5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>
+      <span class="portal-footer-text">Your file is processed securely. No data is stored on our servers.</span>
+    </div>
+
+  </div>
+</main>
+
+<footer class="page-footer">
+  FilePortal &nbsp;·&nbsp; Secure File Delivery &nbsp;·&nbsp; &copy; 2026
+</footer>
+
+<!-- Loading overlay -->
 <div class="loading-overlay" id="loadingOverlay">
-  <div class="loader-ring"></div>
-  <div class="loader-text">Reading file...</div>
-  <div class="loader-sub">Scanning for content</div>
+  <div class="spinner"></div>
+  <div class="loading-text">Reading file&hellip;</div>
 </div>
 
 <script>
   let selectedFile = null;
-  const dropzone=document.getElementById("dropzone"),previewWrap=document.getElementById("previewWrap"),previewImg=document.getElementById("previewImg"),previewName=document.getElementById("previewName"),previewSize=document.getElementById("previewSize"),clearBtn=document.getElementById("clearBtn"),pasteBtn=document.getElementById("pasteBtn"),passSection=document.getElementById("passSection"),passInput=document.getElementById("passInput"),submitBtn=document.getElementById("submitBtn"),errorSection=document.getElementById("errorSection"),errorText=document.getElementById("errorText"),resultSection=document.getElementById("resultSection"),resultUrl=document.getElementById("resultUrl"),openBtn=document.getElementById("openBtn"),loadingOverlay=document.getElementById("loadingOverlay");
 
-  function formatSize(b){return b<1024?b+" B":b<1048576?(b/1024).toFixed(1)+" KB":(b/1048576).toFixed(1)+" MB";}
+  const dropzone = document.getElementById('dropzone');
+  const previewWrap = document.getElementById('previewWrap');
+  const previewImg = document.getElementById('previewImg');
+  const previewName = document.getElementById('previewName');
+  const previewSize = document.getElementById('previewSize');
+  const clearBtn = document.getElementById('clearBtn');
+  const pasteBtn = document.getElementById('pasteBtn');
+  const passSection = document.getElementById('passSection');
+  const passInput = document.getElementById('passInput');
+  const submitBtn = document.getElementById('submitBtn');
+  const errorSection = document.getElementById('errorSection');
+  const resultSection = document.getElementById('resultSection');
+  const resultUrl = document.getElementById('resultUrl');
+  const openBtn = document.getElementById('openBtn');
+  const loadingOverlay = document.getElementById('loadingOverlay');
 
-  function setFile(file){
-    if(!file){showError("Please upload a valid file.");return;}
-    selectedFile=file;
-    previewImg.src=URL.createObjectURL(file);
-    previewName.textContent=file.name;
-    previewSize.textContent=formatSize(file.size);
-    previewWrap.style.display="block";
-    dropzone.style.display="none";
-    submitBtn.disabled=false;
-    passSection.style.display="none";
-    passInput.value="";
-    clearError();clearResult();
+  function formatSize(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+    return (b / 1048576).toFixed(1) + ' MB';
   }
 
-  function clearFile(){
-    selectedFile=null;previewImg.src="";
-    previewWrap.style.display="none";
-    dropzone.style.display="block";
-    submitBtn.disabled=true;
-    passSection.style.display="none";
-    passInput.value="";
-    clearError();clearResult();
+  function setFile(file) {
+    if (!file) return;
+    selectedFile = file;
+    previewImg.src = URL.createObjectURL(file);
+    previewName.textContent = file.name;
+    previewSize.textContent = formatSize(file.size);
+    previewWrap.style.display = 'block';
+    dropzone.style.display = 'none';
+    submitBtn.disabled = false;
+    passSection.style.display = 'none';
+    passInput.value = '';
+    clearError();
+    clearResult();
   }
 
-  function showError(msg){errorText.textContent=msg;errorSection.classList.add("shown");errorSection.style.display="flex";}
-  function clearError(){errorSection.classList.remove("shown");errorSection.style.display="none";}
-  function clearResult(){resultSection.style.display="none";}
+  function clearFile() {
+    selectedFile = null;
+    previewImg.src = '';
+    previewWrap.style.display = 'none';
+    dropzone.style.display = 'block';
+    submitBtn.disabled = true;
+    passSection.style.display = 'none';
+    passInput.value = '';
+    clearError();
+    clearResult();
+  }
 
-  clearBtn.addEventListener("click",clearFile);
-  dropzone.addEventListener("dragover",(e)=>{e.preventDefault();dropzone.classList.add("drag-over");});
-  dropzone.addEventListener("dragleave",()=>dropzone.classList.remove("drag-over"));
-  dropzone.addEventListener("drop",(e)=>{e.preventDefault();dropzone.classList.remove("drag-over");if(e.dataTransfer.files[0])setFile(e.dataTransfer.files[0]);});
-  dropzone.addEventListener("click",()=>{const i=document.createElement("input");i.type="file";i.accept="image/*,.pdf,.txt,.zip";i.onchange=()=>{if(i.files[0])setFile(i.files[0]);};i.click();});
+  function showError(msg) {
+    errorSection.textContent = msg;
+    errorSection.style.display = 'block';
+  }
+  function clearError() { errorSection.style.display = 'none'; }
+  function clearResult() { resultSection.style.display = 'none'; }
 
-  pasteBtn.addEventListener("click",async()=>{
-    try{
-      const items=await navigator.clipboard.read();
-      for(const item of items){
-        for(const type of item.types){
-          if(type.startsWith("image/")){
-            const blob=await item.getType(type);
-            const ext=type.split("/")[1]||"png";
-            setFile(new File([blob],"pasted."+ext,{type}));return;
+  clearBtn.addEventListener('click', clearFile);
+
+  dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag-over'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag-over'));
+  dropzone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropzone.classList.remove('drag-over');
+    if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
+  });
+  dropzone.addEventListener('click', () => {
+    const i = document.createElement('input');
+    i.type = 'file';
+    i.accept = '.jpg,.jpeg,.png,.bmp,image/*';
+    i.onchange = () => { if (i.files[0]) setFile(i.files[0]); };
+    i.click();
+  });
+
+  pasteBtn.addEventListener('click', async () => {
+    try {
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        for (const type of item.types) {
+          if (type.startsWith('image/')) {
+            const blob = await item.getType(type);
+            const ext = type.split('/')[1] || 'png';
+            setFile(new File([blob], 'pasted.' + ext, { type }));
+            return;
           }
         }
       }
-      showError("No image found in clipboard. Copy an image first.");
-    }catch(e){showError("Clipboard access denied. Try dragging the file instead.");}
+      showError('No image found in clipboard. Copy an image first.');
+    } catch (e) {
+      showError('Clipboard access denied. Try dragging the file instead.');
+    }
   });
 
-  document.addEventListener("paste",(e)=>{
-    const items=e.clipboardData?.items;if(!items)return;
-    for(const item of items){if(item.type.startsWith("image/")){const f=item.getAsFile();if(f){setFile(f);return;}}}
+  document.addEventListener('paste', e => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (const item of items) {
+      if (item.type.startsWith('image/')) {
+        const f = item.getAsFile();
+        if (f) { setFile(f); return; }
+      }
+    }
   });
 
-  submitBtn.addEventListener("click",()=>doExtract(passInput.value));
-  passInput.addEventListener("keydown",(e)=>{if(e.key==="Enter")doExtract(passInput.value);});
+  submitBtn.addEventListener('click', () => doExtract(passInput.value));
+  passInput.addEventListener('keydown', e => { if (e.key === 'Enter') doExtract(passInput.value); });
 
-  async function doExtract(password){
-    if(!selectedFile)return;
-    clearError();clearResult();
-    loadingOverlay.classList.add("shown");
-    submitBtn.disabled=true;
+  async function doExtract(password) {
+    if (!selectedFile) return;
+    clearError();
+    clearResult();
+    loadingOverlay.classList.add('shown');
+    submitBtn.disabled = true;
 
-    const form=new FormData();
-    form.append("image",selectedFile);
-    form.append("password",password||"");
+    const form = new FormData();
+    form.append('image', selectedFile);
+    form.append('password', password || '');
 
-    try{
-      const res=await fetch("/extract",{method:"POST",body:form});
-      const data=await res.json();
-      loadingOverlay.classList.remove("shown");
+    try {
+      const res = await fetch('/extract', { method: 'POST', body: form });
+      const data = await res.json();
+      loadingOverlay.classList.remove('shown');
 
-      if(data.needs_password){
-        passSection.style.display="block";
+      if (data.needs_password) {
+        passSection.style.display = 'block';
         passInput.focus();
-        submitBtn.disabled=false;
+        submitBtn.disabled = false;
         return;
       }
-      if(data.error){showError(data.error);submitBtn.disabled=false;return;}
-
-      if(data.type==="url"){
-        resultUrl.textContent=data.content;
-        openBtn.href=data.content;
-        resultSection.style.display="block";
-        setTimeout(()=>window.open(data.content,"_blank"),600);
-      } else {
-        resultUrl.textContent=data.content;
-        openBtn.style.display="none";
-        resultSection.style.display="block";
+      if (data.error) {
+        showError(data.error);
+        submitBtn.disabled = false;
+        return;
       }
-      submitBtn.disabled=false;
-    }catch(err){
-      loadingOverlay.classList.remove("shown");
-      showError("Connection error. Please try again.");
-      submitBtn.disabled=false;
+      if (data.type === 'url') {
+        resultUrl.textContent = data.content;
+        openBtn.href = data.content;
+        resultSection.style.display = 'block';
+        setTimeout(() => window.open(data.content, '_blank'), 600);
+      } else {
+        resultUrl.textContent = data.content;
+        openBtn.style.display = 'none';
+        resultSection.style.display = 'block';
+      }
+      submitBtn.disabled = false;
+    } catch (err) {
+      loadingOverlay.classList.remove('shown');
+      showError('Connection error. Please try again.');
+      submitBtn.disabled = false;
     }
   }
 </script>
