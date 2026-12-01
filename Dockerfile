@@ -1,6 +1,5 @@
 FROM python:3.11-slim
 
-# Install steghide and its dependencies
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         steghide \
@@ -17,4 +16,5 @@ COPY app.py .
 
 EXPOSE 8080
 
-CMD gunicorn app:app --bind 0.0.0.0:${PORT:-8080} --workers 2
+ENTRYPOINT ["/bin/sh", "-c"]
+CMD ["gunicorn app:app --bind 0.0.0.0:$PORT --workers 2"]
